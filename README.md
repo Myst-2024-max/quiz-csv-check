@@ -6,6 +6,8 @@ It runs locally, has no dependencies, and does not upload files. It checks a fou
 
 ## Use it
 
+**[Open the browser demo](https://myst-2024-max.github.io/quiz-csv-check/)**. No install or account required.
+
 1. Download the [template](examples/template.csv). Edit it in Excel or Google Sheets, then export a comma-separated UTF-8 CSV.
 2. With Node.js 20 or later, clone this repository and run:
 
