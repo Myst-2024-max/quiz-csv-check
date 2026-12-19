@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { validateQuizCsv as check, HEADERS, MAX_BYTES } from '../validator.mjs';
+const header = HEADERS.join(',');
+const csv = (rows) => header + '\n' + rows;
+const codes = (input) => check(input).errors.map(e => e.code);
+test('valid two-option quiz and lowercase answer', () => assert.deepEqual(check(csv('Question,One,Two,,,b')), { valid: true, questionCount: 1, errors: [] }));
+test('spreadsheet BOM, CRLF, blank lines and reordered header', () => assert.equal(check('\ufeffcorrect_option,option_d,option_c,option_b,option_a,question\r\n\r\nA,,,Two,One,Question\r\n').valid, true));
+test('quoted commas and escaped quotes', () => assert.equal(check(csv('"Pick, ""one""",One,Two,,,A')).valid, true));
+test('physical line numbers after multiline cells including CRLF', () => assert.equal(check(csv('"Question\r\npart two",One,Two,,,B\r\nAnother,One,Two,,,D')).errors[0].line, 4));
+test('empty and header-only inputs', () => { assert.deepEqual(codes(''), ['missing_header']); assert.deepEqual(codes(header), ['empty_quiz']); });
+test('duplicate and missing header are rejected', () => assert.deepEqual(codes('question,question,option_b,option_c,option_d,correct_option\nQ,One,Two,,,A'), ['header']));
+test('short and long data rows are flagged', () => assert.deepEqual(codes(csv('Q,One,Two\nQ,One,Two,,,A,extra')), ['field_count','field_count']));
+test('missing fields and invalid answer letter', () => assert.deepEqual(codes(csv(',One,,,,Z')), ['required','required','answer_letter']));
+test('empty answer and Unicode duplicate choice', () => assert.deepEqual(codes(csv('Question,ONE,Ｏｎｅ,,,D')), ['answer_empty','duplicate_option']));
+test('invalid quote and truncated quoted cell', () => { assert.deepEqual(codes(csv('Q"bad,One,Two,,,A')), ['bad_quote']); assert.deepEqual(codes(csv('"unfinished')), ['unclosed_quote']); });
+test('reject malformed UTF-8 and oversized files', () => { assert.deepEqual(codes(Uint8Array.of(0xff)), ['encoding']); assert.deepEqual(codes(new Uint8Array(MAX_BYTES + 1)), ['too_large']); });
+test('CLI: success, row-error JSON, and missing file', () => {
+  const run = (...args) => spawnSync(process.execPath, ['check.mjs', ...args], { encoding: 'utf8' });
+  assert.match(run('examples/template.csv').stdout, /OK: 1/);
+  const invalid = run('--json','examples/needs-fixes.csv');
+  assert.equal(invalid.status, 1); assert.equal(JSON.parse(invalid.stdout).errors.length, 2);
+  assert.equal(run('nonexistent.csv').status, 2);
+});

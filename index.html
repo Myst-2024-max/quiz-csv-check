@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz CSV Check</title>
+<style>
+:root { color-scheme: light; font: 1rem/1.6 system-ui; color: #122923; background: #eff5ef; }
+body { margin: 0; }
+main { max-width: 43rem; margin: 3rem auto; padding: 0 1rem; }
+h1 { line-height: 1.15; font-size: clamp(2rem, 7vw, 3rem); }
+section { padding: 1.2rem; border: 1px solid #abbcb0; border-radius: .6rem; background: #fff; }
+label, button, #status { display: block; margin-top: 1rem; font-weight: 600; }
+button { background: #19563e; color: #fff; padding: .6rem 1.2rem; border: 0; border-radius: .3rem; font: inherit; cursor: pointer; }
+a { color: #124734; text-underline-offset: .2em; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #96390c; outline-offset: 3px; }
+li { margin-bottom: .5rem; overflow-wrap: anywhere; }
+</style>
+<main>
+  <h1>Quiz CSV Check</h1>
+  <p>Find the row that would break your quiz import. The file stays in this browser.</p>
+  <section aria-label="CSV validator">
+    <a href="./examples/template.csv" download>Download the example and template</a>
+    <form id="checker">
+      <label for="file">Choose a UTF-8 CSV file (up to 1 MiB)</label>
+      <input id="file" type="file" accept=".csv,text/csv" required>
+      <button type="submit">Check CSV</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <ul id="errors" aria-label="CSV errors" hidden></ul>
+    <noscript>Enable JavaScript to use the browser validator, or run the local CLI.</noscript>
+  </section>
+</main>
+<script type="module" src="./web.mjs"></script>
+</html>
